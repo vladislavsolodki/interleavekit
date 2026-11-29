@@ -29,7 +29,7 @@ def create_inventory(bom_path, inventory_path, output):
         for purl in package_urls:
             by_coordinate.setdefault(coordinates(purl), (purl, set()))[1].add(config)
     direct = {
-        coordinates(component["purl"]): component for component in bom["components"]
+        coordinates(component["purl"]) for component in bom["components"]
         if component.get("purl", "").startswith("pkg:maven/")
     }
     scoped = {
@@ -38,9 +38,10 @@ def create_inventory(bom_path, inventory_path, output):
             "compileClasspath", "runtimeClasspath", "testCompileClasspath", "testRuntimeClasspath",
             "integrationTestCompileClasspath", "integrationTestRuntimeClasspath") for config in configs)
     }
-    if not scoped or not scoped.issubset(direct):
-        missing = ", ".join(":".join(item) for item in sorted(scoped - direct))
-        raise ValueError(f"Gradle SBOM is missing resolved classpath packages: {missing}")
+    missing = scoped - direct
+    if not scoped or missing:
+        summary = ", ".join(":".join(item) for item in sorted(missing))
+        raise ValueError(f"Gradle SBOM is missing resolved classpath packages: {summary}")
     components = []
     for coordinate, (purl, configurations) in sorted(by_coordinate.items()):
         group, name, version = coordinate

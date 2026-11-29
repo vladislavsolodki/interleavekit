@@ -2,7 +2,7 @@
 
 ## 1.0.0
 
-First stable release of InterleaveKit for Java 21 and later.
+First stable release of InterleaveKit for Java 21 and later, under the Apache License 2.0. The release includes `io.github.vladislavsolodki:interleavekit-core:1.0.0`, `io.github.vladislavsolodki:interleavekit-jdbc:1.0.0`, and `io.github.vladislavsolodki:interleavekit-kafka:1.0.0`.
 
 - **Core scenarios.** Coordinate concurrent operations with named checkpoints and ordered releases. Check named business invariants and inspect the outcome, checkpoint trace, and worker cleanup status.
 - **Failure testing.** Run failure-point matrices with fresh fixtures and assert the expected business state after an injected failure.

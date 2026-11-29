@@ -167,6 +167,72 @@ class JdbcAssertionsTest {
     assertSame(closeError, failure.driverFailure().getSuppressed()[0]);
   }
 
+  /** A close failure outside JDBC's checked exception contract keeps its original identity. */
+  @Test
+  void retainsUncheckedCleanupFailureAlongsideCardinalityFailure() {
+    var closeFailure = new IllegalStateException("statement close failed");
+    ResultSet rows =
+        proxy(
+            ResultSet.class,
+            (instance, method, args) ->
+                switch (method.getName()) {
+                  case "next" -> false;
+                  case "close" -> null;
+                  default -> throw new AssertionError(method);
+                });
+    PreparedStatement statement =
+        proxy(
+            PreparedStatement.class,
+            (instance, method, args) ->
+                switch (method.getName()) {
+                  case "setQueryTimeout" -> null;
+                  case "executeQuery" -> rows;
+                  case "close" -> throw closeFailure;
+                  default -> throw new AssertionError(method);
+                });
+    Connection connection =
+        proxy(
+            Connection.class,
+            (instance, method, args) -> method.getName().equals("close") ? null : statement);
+    var jdbc = new JdbcAssertions(proxy(DataSource.class, (instance, method, args) -> connection));
+    var failure =
+        assertThrows(
+            JdbcAssertions.VerificationException.class,
+            () -> jdbc.count(() -> Duration.ofSeconds(2), "SELECT 7", List.of()));
+    assertEquals("Expected one row but query returned none", failure.getMessage());
+    assertEquals(1, failure.getSuppressed().length);
+    assertSame(closeFailure, failure.getSuppressed()[0]);
+  }
+
+  /** Budgets beyond the JDBC timeout range are capped before reaching the driver. */
+  @Test
+  void capsLargeQueryTimeoutAtIntegerMaximum() {
+    var budget = Duration.ofSeconds((long) Integer.MAX_VALUE + 1).plusNanos(1);
+    var driverFailure = new SQLException("stop after checking the timeout");
+    PreparedStatement statement =
+        proxy(
+            PreparedStatement.class,
+            (instance, method, args) ->
+                switch (method.getName()) {
+                  case "setQueryTimeout" -> {
+                    assertEquals(Integer.MAX_VALUE, args[0]);
+                    throw driverFailure;
+                  }
+                  case "close" -> null;
+                  default -> throw new AssertionError(method);
+                });
+    Connection connection =
+        proxy(
+            Connection.class,
+            (instance, method, args) -> method.getName().equals("close") ? null : statement);
+    var jdbc = new JdbcAssertions(proxy(DataSource.class, (instance, method, args) -> connection));
+    var failure =
+        assertThrows(
+            JdbcAssertions.VerificationException.class,
+            () -> jdbc.count(() -> budget, "SELECT 7", List.of()));
+    assertSame(driverFailure, failure.driverFailure());
+  }
+
   /** Suppressed JDBC cleanup failures cannot disclose raw SQL in ordinary failure output. */
   @Test
   void redactsCleanupDriverErrorsOnCardinalityAndTimeoutFailures() {

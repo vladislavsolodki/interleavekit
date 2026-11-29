@@ -1,4 +1,33 @@
-# API compatibility
+# Releases
+
+## Preparing a Maven Central release
+
+`-PreleaseCandidate` selects the stable version in the root Gradle build. Ordinary builds use the snapshot version. Run the [local verification and SonarQube checks](verification.md), and test both Maven and Gradle consumers against `build/verification-repository/release` on Java 21.
+
+The [CI workflow](../.github/workflows/ci.yml) verifies both publications and submits the dependency graph for pushes to `main`. Wait for a successful CI run on the final release commit on `origin/main`. Check that `full`, `compatibility`, and `dependency-submission` each succeeded, then copy the full commit SHA from that run.
+
+Check Maven Central for all three release coordinates before generating the bundle. The public fingerprint in the command identifies the `1.0.0` release signing key. The public key is available from `keyserver.ubuntu.com`. Run from a clean checkout of the CI-verified commit in a terminal with Azul Zulu 25, Python 3, and GnuPG available. Keep the private key in local GnuPG and enter the passphrase through pinentry.
+
+```bash
+(
+  set -euo pipefail
+  read -r -p 'Full commit SHA from the successful CI run: ' release_commit
+  git fetch origin refs/heads/main:refs/remotes/origin/main
+  if [[ "$release_commit" != "$(git rev-parse --verify refs/remotes/origin/main)" ]]; then
+    printf '%s\n' 'The CI commit must match the fetched origin/main.' >&2
+    exit 1
+  fi
+  GPG_TTY=$(tty)
+  export GPG_TTY
+  python3 scripts/release-bundle.py "$release_commit" 3B52D64E935D1AC98C6EA50D67640D01B5792C1B
+)
+```
+
+The script builds from two fresh copies of the commit's source archive and verifies both unsigned publications with strict dependency verification and Gradle build caching disabled. It requires byte-for-byte equality for every POM, Gradle module descriptor, binary JAR, sources JAR, and Javadoc JAR before signing. The resulting `build/release/interleavekit-1.0.0-<commit>.zip` contains all three modules in Maven repository layout, detached signatures, and checksums. The script prints the ZIP's SHA-256 digest.
+
+The release POMs use `v1.0.0` as the SCM tag. Create that tag at the same commit when authorized. Upload the ZIP to the Central Publisher Portal for manual validation and publication when authorized. Use the [1.0.0 changelog entry](../CHANGELOG.md#100) as the GitHub release notes. Confirm that all three artifacts resolve from Maven Central before updating the installation instructions or announcing availability.
+
+## API compatibility
 
 InterleaveKit follows [Semantic Versioning](https://semver.org/). This policy covers the public Java API and the documented behavior of checkpoints, fixtures, verification, and replay.
 

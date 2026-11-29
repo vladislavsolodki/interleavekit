@@ -16,6 +16,7 @@ import io.github.vladislavsolodki.interleavekit.core.ScenarioAssertionError;
 import io.github.vladislavsolodki.interleavekit.core.ScenarioResult.Outcome;
 import io.github.vladislavsolodki.interleavekit.core.ScenarioSuite;
 import io.github.vladislavsolodki.interleavekit.testing.IntegrationContainers;
+import io.github.vladislavsolodki.interleavekit.testing.TestTransaction;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.time.Duration;
@@ -26,6 +27,7 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorCompletionService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import javax.sql.DataSource;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
@@ -168,9 +170,11 @@ class PostgreSqlTest {
               return new ScenarioSuite.Fixture(
                   transferScenario(id, debited, committed),
                   List.of(
-                      new NamedInvariant("balanced transfer", left -> assertBalanced(left, id)),
                       new NamedInvariant(
-                          "no partial debit", left -> assertEquals(0L, transferEntries(left, id)))),
+                          "balanced transfer", left -> TransferRun.assertBalanced(left, id)),
+                      new NamedInvariant(
+                          "no partial debit",
+                          left -> assertEquals(0L, TransferRun.transferEntries(left, id)))),
                   () -> {});
             });
     var cases =
@@ -200,21 +204,6 @@ class PostgreSqlTest {
             })
         .releaseInOrder(debited, committed)
         .build();
-  }
-
-  /** Verifies the durable debit and credit for a transfer from an independent connection. */
-  private static void assertBalanced(Budget budget, UUID id) throws Exception {
-    assertEquals(2L, transferEntries(budget, id));
-    assertEquals(
-        0L,
-        assertions.count(
-            budget, "SELECT sum(amount) FROM transfer_entries WHERE transfer_id=?", List.of(id)));
-  }
-
-  /** Counts the persisted ledger entries belonging to the selected transfer. */
-  private static long transferEntries(Budget budget, UUID id) throws Exception {
-    return assertions.count(
-        budget, "SELECT count(*) FROM transfer_entries WHERE transfer_id=?", List.of(id));
   }
 
   /** Holds independent transfer identities and the injected exception for either test harness. */
@@ -298,56 +287,64 @@ class PostgreSqlTest {
     }
 
     /** Runs a transfer that must propagate the fixture's exact injected exception. */
-    private void expectFault(boolean atomic, Boundary afterDebit) {
+    private void expectFault(boolean atomic, Boundary<?> afterDebit) {
       assertSame(
           fault,
           assertThrows(IllegalStateException.class, () -> transfer(failed, atomic, afterDebit)));
     }
 
     /** Checks the failed transfer left no entries and the successful one balanced. */
-    private void assertState(Budget budget) throws Exception {
+    private void assertState(Budget budget) throws TimeoutException {
       assertBalanced(budget, successful);
       assertEquals(0L, failedEntries(budget), "failed transfer left a partial write");
     }
 
+    /** Verifies the durable debit and credit for a transfer from an independent connection. */
+    private static void assertBalanced(Budget budget, UUID id) throws TimeoutException {
+      assertEquals(2L, transferEntries(budget, id));
+      assertEquals(
+          0L,
+          assertions.count(
+              budget, "SELECT sum(amount) FROM transfer_entries WHERE transfer_id=?", List.of(id)));
+    }
+
     /** Counts writes visible after the failed transfer's connection is closed. */
-    private long failedEntries(Budget budget) throws Exception {
+    private long failedEntries(Budget budget) throws TimeoutException {
       return transferEntries(budget, failed);
+    }
+
+    /** Counts the persisted ledger entries belonging to the selected transfer. */
+    private static long transferEntries(Budget budget, UUID id) throws TimeoutException {
+      return assertions.count(
+          budget, "SELECT count(*) FROM transfer_entries WHERE transfer_id=?", List.of(id));
     }
   }
 
   /** Writes a debit and credit with a failure boundary and optional transaction. */
-  private static void transfer(UUID id, boolean atomic, Boundary afterDebit) throws Exception {
-    try (var connection = dataSource.getConnection()) {
-      connection.setAutoCommit(!atomic);
-      try (var entry = connection.prepareStatement("INSERT INTO transfer_entries VALUES (?, ?)")) {
-        entry.setObject(1, id);
-        entry.setInt(2, -100);
-        entry.executeUpdate();
-        afterDebit.reach();
-        entry.setInt(2, 100);
-        entry.executeUpdate();
-        if (atomic) {
-          connection.commit();
-        }
-      } catch (Exception | Error failure) {
-        if (atomic) {
-          try {
-            connection.rollback();
-          } catch (SQLException rollbackFailure) {
-            failure.addSuppressed(rollbackFailure);
-          }
-        }
-        throw failure;
-      }
+  private static <E extends Exception> void transfer(
+      UUID id, boolean atomic, Boundary<E> afterDebit) throws SQLException, E {
+    try (var connection = dataSource.getConnection();
+        var transaction = new TestTransaction(connection, atomic);
+        var entry = connection.prepareStatement("INSERT INTO transfer_entries VALUES (?, ?)")) {
+      entry.setObject(1, id);
+      entry.setInt(2, -100);
+      entry.executeUpdate();
+      afterDebit.reach();
+      entry.setInt(2, 100);
+      entry.executeUpdate();
+      transaction.commit();
     }
   }
 
-  /** Harness-provided operation at the transfer's application boundary. */
+  /**
+   * Harness-provided operation at the transfer's application boundary.
+   *
+   * @param <E> checked failure the harness can propagate
+   */
   @FunctionalInterface
-  private interface Boundary {
+  private interface Boundary<E extends Exception> {
     /** Waits for the harness or propagates the injected failure into the transfer. */
-    void reach() throws Exception;
+    void reach() throws E;
   }
 
   /** A live query enforces exact cardinality without printing raw driver diagnostics. */

@@ -7,7 +7,6 @@ import org.gradle.api.attributes.java.TargetJvmEnvironment
 import org.gradle.api.publish.maven.tasks.PublishToMavenRepository
 import org.gradle.api.tasks.testing.logging.TestExceptionFormat
 import org.gradle.external.javadoc.StandardJavadocDocletOptions
-import org.gradle.plugins.signing.SigningExtension
 import org.gradle.testing.jacoco.plugins.JacocoTaskExtension
 import org.gradle.testing.jacoco.tasks.JacocoReport
 import java.net.URLEncoder
@@ -34,7 +33,9 @@ plugins {
 }
 
 group = "io.github.vladislavsolodki"
-version = if (providers.gradleProperty("releaseCandidate").isPresent) "1.0.0" else "1.0.0-SNAPSHOT"
+val stableVersion = "1.0.0"
+val releaseBuild = providers.gradleProperty("releaseCandidate").isPresent
+version = if (releaseBuild) stableVersion else "$stableVersion-SNAPSHOT"
 
 check(Runtime.version().feature() == 25 && System.getProperty("java.vendor").contains("Azul")) {
     "Run Gradle on Azul Zulu 25. Set JAVA_HOME to the Azul Zulu 25 installation."
@@ -326,6 +327,7 @@ subprojects {
                 developers {
                     developer {
                         id.set("vladislavsolodki")
+                        name.set("Vladislav Solodki")
                         url.set("https://github.com/vladislavsolodki")
                     }
                 }
@@ -333,6 +335,7 @@ subprojects {
                     url.set("https://github.com/vladislavsolodki/interleavekit")
                     connection.set("scm:git:https://github.com/vladislavsolodki/interleavekit.git")
                     developerConnection.set("scm:git:ssh://git@github.com/vladislavsolodki/interleavekit.git")
+                    tag.set(if (releaseBuild) "v$stableVersion" else "HEAD")
                 }
             }
         }
@@ -345,20 +348,6 @@ subprojects {
     tasks.withType<PublishToMavenRepository>().configureEach {
         if (name == "publishLibraryPublicationToVerificationRepository") {
             mustRunAfter(prepareVerificationRepository)
-        }
-    }
-
-    if (providers.gradleProperty("signRelease").isPresent) {
-        check(rootProject.version == "1.0.0") { "Signing requires -PreleaseCandidate" }
-        apply(plugin = "signing")
-        extensions.configure<SigningExtension> {
-            val privateKey = providers.environmentVariable("INTERLEAVEKIT_SIGNING_KEY").orNull
-            require(!privateKey.isNullOrBlank()) { "Set INTERLEAVEKIT_SIGNING_KEY" }
-            useInMemoryPgpKeys(privateKey, providers.environmentVariable("INTERLEAVEKIT_SIGNING_PASSWORD").orNull)
-            sign(extensions.getByType<PublishingExtension>().publications)
-        }
-        tasks.withType<org.gradle.plugins.signing.Sign>().configureEach {
-            notCompatibleWithConfigurationCache("Keeps signing keys outside the configuration cache")
         }
     }
 

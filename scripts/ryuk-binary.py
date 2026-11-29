@@ -61,18 +61,25 @@ def extract(image, platform, output):
         if len(candidates) != 1:
             raise ValueError(f"Expected one Ryuk manifest for {platform}")
         manifest = json.loads(object_bytes("manifests", candidates[0]))
-    matches = []
-    for layer in manifest["layers"]:
-        data = object_bytes("blobs", layer["digest"])
-        with tarfile.open(fileobj=io.BytesIO(data)) as filesystem:
-            for member in filesystem:
-                if member.isfile() and member.name.removeprefix("./") == "bin/ryuk":
-                    if member.size > MAX_BYTES:
-                        raise ValueError("Ryuk binary exceeds maximum expected size")
-                    matches.append(filesystem.extractfile(member).read())
+    matches = [
+        executable
+        for layer in manifest["layers"]
+        for executable in binary_members(object_bytes("blobs", layer["digest"]))
+    ]
     if len(matches) != 1:
         raise ValueError("Expected one Ryuk executable in the pinned image")
     Path(output).write_bytes(matches[0])
+
+
+def binary_members(layer):
+    """Yield only regular, size-bounded Ryuk binaries from a verified image layer."""
+    with tarfile.open(fileobj=io.BytesIO(layer)) as filesystem:
+        for member in filesystem:
+            if not member.isfile() or member.name.removeprefix("./") != "bin/ryuk":
+                continue
+            if member.size > MAX_BYTES:
+                raise ValueError("Ryuk binary exceeds maximum expected size")
+            yield filesystem.extractfile(member).read()
 
 
 if __name__ == "__main__":

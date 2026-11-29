@@ -22,6 +22,7 @@ import java.util.Base64;
 import java.util.HashSet;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
@@ -217,6 +218,60 @@ class ScenarioSuiteTest {
       assertNotNull(worker.get());
     } finally {
       release.countDown();
+      if (worker.get() != null) {
+        assertTrue(worker.get().join(Duration.ofSeconds(2)));
+      }
+    }
+  }
+
+  /** Setup that outlives its cleanup deadline keeps the fixture open and stops later cases. */
+  @Test
+  void liveFixtureSetupPreventsTeardownAndLaterCases() throws Exception {
+    var worker = new AtomicReference<Thread>();
+    var releaseSetup = new Semaphore(0);
+    var opened = new AtomicInteger();
+    var closed = new AtomicInteger();
+    var definition = payment(new AtomicInteger());
+    var suite =
+        new ScenarioSuite(
+            definition,
+            budget -> {
+              opened.incrementAndGet();
+              return new Fixture(
+                  definition,
+                  List.of(new NamedInvariant("valid", left -> {})),
+                  closed::incrementAndGet);
+            });
+    // The failure factory runs during setup after the fixture has been acquired.
+    var blocked =
+        new Case(
+            "blocked setup",
+            BEFORE,
+            () -> {
+              worker.set(Thread.currentThread());
+              releaseSetup.acquireUninterruptibly();
+              return new IllegalStateException("injected failure");
+            },
+            List.of());
+    var options = new RunOptions(Duration.ofSeconds(1), Duration.ofMillis(100), 64);
+    try {
+      var report =
+          suite.matrix(
+              List.of(blocked, BASELINE),
+              new Limits(options, Duration.ofSeconds(10), 10, 10, false));
+      assertEquals(ScenarioSuite.Stop.UNSAFE_CLEANUP, report.stop());
+      assertEquals(1, report.executed());
+      assertEquals(1, opened.get());
+      assertEquals(0, closed.get());
+      var result = report.retained().getFirst();
+      assertEquals(ScenarioResult.Outcome.TIMEOUT, result.setup().outcome());
+      assertFalse(result.setup().cleanupComplete());
+      assertNull(result.execution());
+      assertNull(result.teardown());
+      assertNotNull(worker.get());
+      assertTrue(worker.get().isAlive());
+    } finally {
+      releaseSetup.release();
       if (worker.get() != null) {
         assertTrue(worker.get().join(Duration.ofSeconds(2)));
       }
@@ -490,6 +545,58 @@ class ScenarioSuiteTest {
     assertTrue(failed.expectedFailureObserved());
     assertFalse(failed.verified());
     assertInstanceOf(NamedInvariant.Failure.class, failed.postFailureVerification().cause());
+  }
+
+  /**
+   * A secondary worker failure blocks post-failure verification even after the expected injection.
+   */
+  @Test
+  void skipsPostFailureVerificationAfterSecondaryWorkerFailure() {
+    var waiting = new CountDownLatch(1);
+    var release = new CountDownLatch(1);
+    var injected = new IllegalStateException("expected injection");
+    var secondary = new IllegalStateException("other worker failed during cancellation");
+    var definition =
+        Scenario.named("payment with another active worker")
+            .participant(
+                "payment",
+                context -> {
+                  waiting.await();
+                  context.checkpoint(BEFORE.name());
+                })
+            .participant(
+                "other",
+                context -> {
+                  waiting.countDown();
+                  try {
+                    release.await();
+                  } catch (InterruptedException cancelled) {
+                    throw secondary;
+                  }
+                })
+            .releaseInOrder(BEFORE)
+            .build();
+    var suite =
+        new ScenarioSuite(
+            definition,
+            budget ->
+                new Fixture(
+                    definition,
+                    List.of(new NamedInvariant("valid", left -> fail("Verification must not run"))),
+                    () -> {}));
+    var testCase = new Case("expected failure", BEFORE, () -> injected, List.of());
+    try {
+      var result = suite.matrix(List.of(testCase), LIMITS).retained().getFirst();
+      assertTrue(result.expectedFailureObserved());
+      assertSame(injected, result.execution().cause());
+      assertEquals(List.of(secondary), result.execution().secondaryFailures());
+      assertTrue(result.execution().cleanupComplete());
+      assertNull(result.postFailureVerification());
+      assertTrue(result.teardown().verified());
+      assertFalse(result.verified());
+    } finally {
+      release.countDown();
+    }
   }
 
   /** Replay validates structural metadata and obtains configured actions from caller callbacks. */

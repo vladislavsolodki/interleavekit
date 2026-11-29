@@ -16,6 +16,7 @@ import io.github.vladislavsolodki.interleavekit.core.ScenarioResult.Outcome;
 import io.github.vladislavsolodki.interleavekit.core.ScenarioSuite;
 import io.github.vladislavsolodki.interleavekit.jdbc.JdbcAssertions;
 import io.github.vladislavsolodki.interleavekit.testing.IntegrationContainers;
+import io.github.vladislavsolodki.interleavekit.testing.TestTransaction;
 import java.sql.SQLException;
 import java.time.Duration;
 import java.util.List;
@@ -48,6 +49,7 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 
 /** Verifies broker offsets and durable payment effects against Kafka and PostgreSQL. */
 class KafkaDeliveryTest {
+  private static final System.Logger LOGGER = System.getLogger(KafkaDeliveryTest.class.getName());
   private static final Duration CLIENT_CLOSE = Duration.ofSeconds(3);
   private static final RunOptions OPTIONS =
       new RunOptions(Duration.ofSeconds(25), Duration.ofSeconds(5), 256);
@@ -83,7 +85,7 @@ class KafkaDeliveryTest {
     IntegrationContainers.assertImage(kafka, "kafka");
     String brokerVersion = kafka.getDockerImageName().split("[:@]")[1];
     assertTrue(kafka.getLogs().contains("Kafka version: " + brokerVersion));
-    System.out.println("Kafka broker version " + brokerVersion);
+    LOGGER.log(System.Logger.Level.INFO, "Kafka broker version {0}", brokerVersion);
     try (var connection = dataSource.getConnection();
         var statement = connection.createStatement()) {
       statement.execute("CREATE TABLE processed_events (event_id text PRIMARY KEY)");
@@ -539,7 +541,8 @@ class KafkaDeliveryTest {
 
   /** Runs an operation with fixture-owned clients and closes them on the creating thread. */
   private static void withClients(
-      String topic, String group, String compression, ClientOperation operation) throws Exception {
+      String topic, String group, String compression, ClientOperation<?> operation)
+      throws Exception {
     var producer = producer(compression);
     try (AutoCloseable closeProducer = () -> producer.close(CLIENT_CLOSE)) {
       var consumer = consumer(group);
@@ -550,43 +553,40 @@ class KafkaDeliveryTest {
     }
   }
 
-  /** Test callback borrowing clients from a fixture-managed scope. */
+  /**
+   * Test callback borrowing clients from a fixture-managed scope.
+   *
+   * @param <E> checked failure the callback can propagate
+   */
   @FunctionalInterface
-  private interface ClientOperation {
+  private interface ClientOperation<E extends Exception> {
     /** Uses the supplied consumer and producer before the fixture closes them. */
     void run(KafkaConsumer<String, String> consumer, KafkaProducer<String, String> producer)
-        throws Exception;
+        throws E;
   }
 
   /** Applies the event with the default idempotency guard enabled. */
-  private static void persist(String event, BeforeCommit beforeCommit) throws Exception {
+  private static <E extends Exception> void persist(String event, BeforeCommit<E> beforeCommit)
+      throws SQLException, E {
     persist(event, beforeCommit, true);
   }
 
   /** Writes the effect and optional idempotency guard atomically with a pre-commit hook. */
-  private static void persist(String event, BeforeCommit beforeCommit, boolean idempotent)
-      throws Exception {
-    try (var connection = dataSource.getConnection()) {
-      connection.setAutoCommit(false);
-      try (var marker =
-              connection.prepareStatement(
-                  "INSERT INTO processed_events VALUES (?) ON CONFLICT DO NOTHING");
-          var effect = connection.prepareStatement("INSERT INTO effects VALUES (?, 1)")) {
-        marker.setString(1, event);
-        if (marker.executeUpdate() == 1 || !idempotent) {
-          effect.setString(1, event);
-          effect.executeUpdate();
-        }
-        beforeCommit.run();
-        connection.commit();
-      } catch (Exception | Error failure) {
-        try {
-          connection.rollback();
-        } catch (SQLException rollbackFailure) {
-          failure.addSuppressed(rollbackFailure);
-        }
-        throw failure;
+  private static <E extends Exception> void persist(
+      String event, BeforeCommit<E> beforeCommit, boolean idempotent) throws SQLException, E {
+    try (var connection = dataSource.getConnection();
+        var transaction = new TestTransaction(connection, true);
+        var marker =
+            connection.prepareStatement(
+                "INSERT INTO processed_events VALUES (?) ON CONFLICT DO NOTHING");
+        var effect = connection.prepareStatement("INSERT INTO effects VALUES (?, 1)")) {
+      marker.setString(1, event);
+      if (marker.executeUpdate() == 1 || !idempotent) {
+        effect.setString(1, event);
+        effect.executeUpdate();
       }
+      beforeCommit.run();
+      transaction.commit();
     }
   }
 
@@ -605,10 +605,14 @@ class KafkaDeliveryTest {
         budget, "SELECT count(*) FROM effects WHERE event_id=?", List.of(event));
   }
 
-  /** Hook invoked while the payment transaction can still roll back. */
+  /**
+   * Hook invoked while the payment transaction can still roll back.
+   *
+   * @param <E> checked failure the hook can propagate
+   */
   @FunctionalInterface
-  private interface BeforeCommit {
+  private interface BeforeCommit<E extends Exception> {
     /** Reaches the test boundary and may propagate the injected failure. */
-    void run() throws Exception;
+    void run() throws E;
   }
 }

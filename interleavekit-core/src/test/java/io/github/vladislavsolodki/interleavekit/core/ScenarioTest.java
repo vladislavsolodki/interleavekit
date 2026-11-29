@@ -20,6 +20,9 @@ import java.nio.channels.spi.AbstractInterruptibleChannel;
 import java.time.Duration;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.FutureTask;
+import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -125,6 +128,31 @@ class ScenarioTest {
       assertTrue(result.cause().getMessage().startsWith(expected));
       assertTrue(result.cleanupComplete());
     }
+  }
+
+  /** A foreign thread cannot advance the participant's checkpoint sequence. */
+  @Test
+  void rejectsCheckpointsFromAnotherThread() {
+    var scenario =
+        Scenario.named("checkpoint ownership")
+            .participant(
+                "owner",
+                context -> {
+                  var foreign =
+                      new FutureTask<Void>(() -> {
+                        context.checkpoint("planned");
+                        return null;
+                      });
+                  Thread.ofVirtual().start(foreign);
+                  var failure =
+                      assertThrows(
+                          ExecutionException.class, () -> foreign.get(2, TimeUnit.SECONDS));
+                  assertInstanceOf(IllegalStateException.class, failure.getCause());
+                  context.checkpoint("planned");
+                })
+            .releaseInOrder(new Checkpoint("owner", "planned"))
+            .build();
+    scenario.assertVerified(OPTIONS, budget -> {});
   }
 
   /** The failing action remains the primary cause while other checkpoint waiters unwind. */
@@ -295,7 +323,7 @@ class ScenarioTest {
   /** Non-cooperative participant work is reported as live and cannot race verification. */
   @Test
   void reportsLiveParticipantAndDoesNotVerify() throws Exception {
-    var hold = new CountDownLatch(1);
+    var hold = new Semaphore(0);
     var worker = new AtomicReference<Thread>();
     Scenario scenario =
         Scenario.named("non-cooperative participant")
@@ -313,7 +341,7 @@ class ScenarioTest {
       assertFalse(result.cleanupComplete());
       assertTrue(worker.get().isAlive());
     } finally {
-      hold.countDown();
+      hold.release();
       if (worker.get() != null) {
         assertTrue(worker.get().join(Duration.ofSeconds(2)));
       }
@@ -323,7 +351,7 @@ class ScenarioTest {
   /** An interruption-resistant verifier cannot extend the caller's bounded cleanup wait. */
   @Test
   void doesNotWaitIndefinitelyForNonCooperativeVerification() throws Exception {
-    var hold = new CountDownLatch(1);
+    var hold = new Semaphore(0);
     var worker = new AtomicReference<Thread>();
     var participant = new AtomicReference<Thread>();
     Scenario scenario =
@@ -342,7 +370,7 @@ class ScenarioTest {
       assertEquals(List.of("verification"), result.activeWorkers());
       assertTrue(worker.get().isAlive());
     } finally {
-      hold.countDown();
+      hold.release();
       if (worker.get() != null) {
         assertTrue(worker.get().join(Duration.ofSeconds(2)));
       }
@@ -352,7 +380,7 @@ class ScenarioTest {
   /** A verifier holding its thread monitor cannot trap the caller in a join. */
   @Test
   void returnsWhileVerificationHoldsItsThreadMonitor() throws Exception {
-    var hold = new CountDownLatch(1);
+    var hold = new Semaphore(0);
     var entered = new CountDownLatch(1);
     var worker = new AtomicReference<Thread>();
     var result = new AtomicReference<ScenarioResult>();
@@ -379,7 +407,7 @@ class ScenarioTest {
       assertEquals(TIMEOUT, result.get().outcome());
       assertTrue(result.get().activeWorkers().contains("verification"));
     } finally {
-      hold.countDown();
+      hold.release();
       assertTrue(caller.join(Duration.ofSeconds(2)));
       if (worker.get() != null) {
         assertTrue(worker.get().join(Duration.ofSeconds(2)));
@@ -420,8 +448,8 @@ class ScenarioTest {
           List.of("participant:channel", "cleanup:participant:channel"),
           result.get().activeWorkers());
     } finally {
-      channel.closeGate.countDown();
-      channel.readGate.countDown();
+      channel.closeGate.release();
+      channel.readGate.release();
       assertTrue(caller.join(Duration.ofSeconds(2)));
       if (worker.get() != null) {
         assertTrue(worker.get().join(Duration.ofSeconds(2)));
@@ -435,7 +463,7 @@ class ScenarioTest {
   /** An active worker after cancellation leaves the earlier primary failure available. */
   @Test
   void retainsFailureWhenAnotherParticipantIgnoresCancellation() throws Exception {
-    var hold = new CountDownLatch(1);
+    var hold = new Semaphore(0);
     var entered = new CountDownLatch(1);
     var worker = new AtomicReference<Thread>();
     var fault = new IllegalStateException("primary");
@@ -466,7 +494,7 @@ class ScenarioTest {
       assertTrue(result.trace().isEmpty());
       assertTrue(result.droppedEvents() > 0);
     } finally {
-      hold.countDown();
+      hold.release();
       if (worker.get() != null) {
         assertTrue(worker.get().join(Duration.ofSeconds(2)));
       }
@@ -545,34 +573,18 @@ class ScenarioTest {
     assertEquals(2, verified.get());
   }
 
-  /** Publishes the worker identity before waiting on the fixture-controlled release gate. */
-  private static void awaitUninterruptibly(CountDownLatch hold, AtomicReference<Thread> worker) {
+  /** Publishes the worker identity before waiting uninterruptibly for the fixture's release. */
+  private static void awaitUninterruptibly(Semaphore hold, AtomicReference<Thread> worker) {
     worker.set(Thread.currentThread());
-    awaitUninterruptibly(hold);
-  }
-
-  /** Simulates non-cooperative work until the fixture releases the latch. */
-  private static void awaitUninterruptibly(CountDownLatch hold) {
-    boolean interrupted = false;
-    while (true) {
-      try {
-        hold.await();
-        break;
-      } catch (InterruptedException ignored) {
-        interrupted = true;
-      }
-    }
-    if (interrupted) {
-      Thread.currentThread().interrupt();
-    }
+    hold.acquireUninterruptibly();
   }
 
   /** Models a channel that blocks both I/O and interruption-driven closure on test gates. */
   private static final class BlockingChannel extends AbstractInterruptibleChannel {
     private final CountDownLatch entered = new CountDownLatch(1);
     private final CountDownLatch closing = new CountDownLatch(1);
-    private final CountDownLatch readGate = new CountDownLatch(1);
-    private final CountDownLatch closeGate = new CountDownLatch(1);
+    private final Semaphore readGate = new Semaphore(0);
+    private final Semaphore closeGate = new Semaphore(0);
     private final AtomicReference<Thread> closer = new AtomicReference<>();
 
     /** Registers interruptible I/O and waits for the fixture to permit the read to end. */
@@ -580,7 +592,7 @@ class ScenarioTest {
       begin();
       entered.countDown();
       try {
-        awaitUninterruptibly(readGate);
+        readGate.acquireUninterruptibly();
       } finally {
         end(false);
       }
@@ -591,7 +603,7 @@ class ScenarioTest {
     protected void implCloseChannel() {
       closer.set(Thread.currentThread());
       closing.countDown();
-      awaitUninterruptibly(closeGate);
+      closeGate.acquireUninterruptibly();
     }
   }
 }

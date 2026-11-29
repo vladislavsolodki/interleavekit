@@ -27,7 +27,11 @@ def read_api(path, **parameters):
 
 def check(report):
     """Bind the result to the submitted task and require the exact passed analysis."""
-    report_values = dict(line.split("=", 1) for line in report.read_text().splitlines() if "=" in line)
+    report_values = {
+        key: value
+        for key, separator, value in (line.partition("=") for line in report.read_text().splitlines())
+        if separator
+    }
     if (
         report_values["projectKey"] != PROJECT
         or report_values["serverUrl"].rstrip("/") not in REPORT_SERVERS

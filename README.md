@@ -27,7 +27,7 @@ These are business rules your tests can verify against your application.
 
 ## Installation
 
-The minimum consumer runtime is Java 21. The `1.0.0` candidate is available from a local Maven repository you build from this checkout. Run these commands from the InterleaveKit repository with Azul Zulu 25 and Python 3. Keep the repository URI in the environment when you switch to your test project.
+The minimum consumer runtime is Java 21. Build the `1.0.0` artifacts into a local Maven repository from this checkout. Run these commands from the InterleaveKit repository with Azul Zulu 25 and Python 3. Keep the repository URI in the environment when you switch to your test project.
 
 ```sh
 ./gradlew -PreleaseCandidate verifyPublication
