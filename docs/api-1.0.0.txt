@@ -1,0 +1,622 @@
+public final class io.github.vladislavsolodki.interleavekit.core.CheckpointExploration {
+  public static io.github.vladislavsolodki.interleavekit.core.CheckpointExploration$Plans generate(io.github.vladislavsolodki.interleavekit.core.Scenario, java.util.List<io.github.vladislavsolodki.interleavekit.core.CheckpointExploration$Before>, io.github.vladislavsolodki.interleavekit.core.CheckpointExploration$Limits);
+    descriptor: (Lio/github/vladislavsolodki/interleavekit/core/Scenario;Ljava/util/List;Lio/github/vladislavsolodki/interleavekit/core/CheckpointExploration$Limits;)Lio/github/vladislavsolodki/interleavekit/core/CheckpointExploration$Plans;
+}
+
+public final class io.github.vladislavsolodki.interleavekit.core.CheckpointExploration$Before extends java.lang.Record {
+  public io.github.vladislavsolodki.interleavekit.core.CheckpointExploration$Before(io.github.vladislavsolodki.interleavekit.core.Scenario$Checkpoint, io.github.vladislavsolodki.interleavekit.core.Scenario$Checkpoint);
+    descriptor: (Lio/github/vladislavsolodki/interleavekit/core/Scenario$Checkpoint;Lio/github/vladislavsolodki/interleavekit/core/Scenario$Checkpoint;)V
+
+  public final java.lang.String toString();
+    descriptor: ()Ljava/lang/String;
+
+  public final int hashCode();
+    descriptor: ()I
+
+  public final boolean equals(java.lang.Object);
+    descriptor: (Ljava/lang/Object;)Z
+
+  public io.github.vladislavsolodki.interleavekit.core.Scenario$Checkpoint earlier();
+    descriptor: ()Lio/github/vladislavsolodki/interleavekit/core/Scenario$Checkpoint;
+
+  public io.github.vladislavsolodki.interleavekit.core.Scenario$Checkpoint later();
+    descriptor: ()Lio/github/vladislavsolodki/interleavekit/core/Scenario$Checkpoint;
+}
+
+public final class io.github.vladislavsolodki.interleavekit.core.CheckpointExploration$Limits extends java.lang.Record {
+  public io.github.vladislavsolodki.interleavekit.core.CheckpointExploration$Limits(int, int, long);
+    descriptor: (IIJ)V
+
+  public final java.lang.String toString();
+    descriptor: ()Ljava/lang/String;
+
+  public final int hashCode();
+    descriptor: ()I
+
+  public final boolean equals(java.lang.Object);
+    descriptor: (Ljava/lang/Object;)Z
+
+  public int plans();
+    descriptor: ()I
+
+  public int states();
+    descriptor: ()I
+
+  public long seed();
+    descriptor: ()J
+}
+
+public final class io.github.vladislavsolodki.interleavekit.core.CheckpointExploration$Plans extends java.lang.Record {
+  public io.github.vladislavsolodki.interleavekit.core.CheckpointExploration$Plans(long, java.util.List<java.util.List<io.github.vladislavsolodki.interleavekit.core.Scenario$Checkpoint>>, int, io.github.vladislavsolodki.interleavekit.core.CheckpointExploration$Stop);
+    descriptor: (JLjava/util/List;ILio/github/vladislavsolodki/interleavekit/core/CheckpointExploration$Stop;)V
+
+  public final java.lang.String toString();
+    descriptor: ()Ljava/lang/String;
+
+  public final int hashCode();
+    descriptor: ()I
+
+  public final boolean equals(java.lang.Object);
+    descriptor: (Ljava/lang/Object;)Z
+
+  public long seed();
+    descriptor: ()J
+
+  public java.util.List<java.util.List<io.github.vladislavsolodki.interleavekit.core.Scenario$Checkpoint>> orders();
+    descriptor: ()Ljava/util/List;
+
+  public int statesVisited();
+    descriptor: ()I
+
+  public io.github.vladislavsolodki.interleavekit.core.CheckpointExploration$Stop stop();
+    descriptor: ()Lio/github/vladislavsolodki/interleavekit/core/CheckpointExploration$Stop;
+}
+
+public final class io.github.vladislavsolodki.interleavekit.core.CheckpointExploration$Stop extends java.lang.Enum<io.github.vladislavsolodki.interleavekit.core.CheckpointExploration$Stop> {
+  public static final io.github.vladislavsolodki.interleavekit.core.CheckpointExploration$Stop COMPLETE;
+    descriptor: Lio/github/vladislavsolodki/interleavekit/core/CheckpointExploration$Stop;
+  public static final io.github.vladislavsolodki.interleavekit.core.CheckpointExploration$Stop PLAN_LIMIT;
+    descriptor: Lio/github/vladislavsolodki/interleavekit/core/CheckpointExploration$Stop;
+  public static final io.github.vladislavsolodki.interleavekit.core.CheckpointExploration$Stop STATE_LIMIT;
+    descriptor: Lio/github/vladislavsolodki/interleavekit/core/CheckpointExploration$Stop;
+  public static final io.github.vladislavsolodki.interleavekit.core.CheckpointExploration$Stop DEADLINE;
+    descriptor: Lio/github/vladislavsolodki/interleavekit/core/CheckpointExploration$Stop;
+  public static final io.github.vladislavsolodki.interleavekit.core.CheckpointExploration$Stop CANCELLED;
+    descriptor: Lio/github/vladislavsolodki/interleavekit/core/CheckpointExploration$Stop;
+  public static io.github.vladislavsolodki.interleavekit.core.CheckpointExploration$Stop[] values();
+    descriptor: ()[Lio/github/vladislavsolodki/interleavekit/core/CheckpointExploration$Stop;
+
+  public static io.github.vladislavsolodki.interleavekit.core.CheckpointExploration$Stop valueOf(java.lang.String);
+    descriptor: (Ljava/lang/String;)Lio/github/vladislavsolodki/interleavekit/core/CheckpointExploration$Stop;
+}
+
+public final class io.github.vladislavsolodki.interleavekit.core.NamedInvariant extends java.lang.Record implements io.github.vladislavsolodki.interleavekit.core.Scenario$Verification<java.lang.Exception> {
+  public io.github.vladislavsolodki.interleavekit.core.NamedInvariant(java.lang.String, io.github.vladislavsolodki.interleavekit.core.Scenario$Verification<?>);
+    descriptor: (Ljava/lang/String;Lio/github/vladislavsolodki/interleavekit/core/Scenario$Verification;)V
+
+  public void verify(io.github.vladislavsolodki.interleavekit.core.Scenario$Budget) throws java.lang.Exception;
+    descriptor: (Lio/github/vladislavsolodki/interleavekit/core/Scenario$Budget;)V
+
+  public static io.github.vladislavsolodki.interleavekit.core.Scenario$Verification<java.lang.Exception> all(java.util.List<io.github.vladislavsolodki.interleavekit.core.NamedInvariant>);
+    descriptor: (Ljava/util/List;)Lio/github/vladislavsolodki/interleavekit/core/Scenario$Verification;
+
+  public final java.lang.String toString();
+    descriptor: ()Ljava/lang/String;
+
+  public final int hashCode();
+    descriptor: ()I
+
+  public final boolean equals(java.lang.Object);
+    descriptor: (Ljava/lang/Object;)Z
+
+  public java.lang.String name();
+    descriptor: ()Ljava/lang/String;
+
+  public io.github.vladislavsolodki.interleavekit.core.Scenario$Verification<?> check();
+    descriptor: ()Lio/github/vladislavsolodki/interleavekit/core/Scenario$Verification;
+}
+
+public final class io.github.vladislavsolodki.interleavekit.core.NamedInvariant$Failure extends java.lang.AssertionError {
+  public java.lang.String invariant();
+    descriptor: ()Ljava/lang/String;
+
+  public boolean assertionFailed();
+    descriptor: ()Z
+}
+
+public final class io.github.vladislavsolodki.interleavekit.core.ReplayPlan extends java.lang.Record {
+  public io.github.vladislavsolodki.interleavekit.core.ReplayPlan(java.lang.String, java.lang.String, java.util.List<java.lang.String>, java.util.List<io.github.vladislavsolodki.interleavekit.core.Scenario$Checkpoint>, java.lang.String, java.lang.String, java.lang.Long, io.github.vladislavsolodki.interleavekit.core.RunOptions);
+    descriptor: (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Long;Lio/github/vladislavsolodki/interleavekit/core/RunOptions;)V
+
+  public java.lang.String encode();
+    descriptor: ()Ljava/lang/String;
+
+  public static io.github.vladislavsolodki.interleavekit.core.ReplayPlan decode(java.lang.String);
+    descriptor: (Ljava/lang/String;)Lio/github/vladislavsolodki/interleavekit/core/ReplayPlan;
+
+  public final java.lang.String toString();
+    descriptor: ()Ljava/lang/String;
+
+  public final int hashCode();
+    descriptor: ()I
+
+  public final boolean equals(java.lang.Object);
+    descriptor: (Ljava/lang/Object;)Z
+
+  public java.lang.String scenario();
+    descriptor: ()Ljava/lang/String;
+
+  public java.lang.String fingerprint();
+    descriptor: ()Ljava/lang/String;
+
+  public java.util.List<java.lang.String> participants();
+    descriptor: ()Ljava/util/List;
+
+  public java.util.List<io.github.vladislavsolodki.interleavekit.core.Scenario$Checkpoint> order();
+    descriptor: ()Ljava/util/List;
+
+  public java.lang.String caseId();
+    descriptor: ()Ljava/lang/String;
+
+  public java.lang.String expectation();
+    descriptor: ()Ljava/lang/String;
+
+  public java.lang.Long seed();
+    descriptor: ()Ljava/lang/Long;
+
+  public io.github.vladislavsolodki.interleavekit.core.RunOptions options();
+    descriptor: ()Lio/github/vladislavsolodki/interleavekit/core/RunOptions;
+}
+
+public final class io.github.vladislavsolodki.interleavekit.core.RunOptions extends java.lang.Record {
+  public io.github.vladislavsolodki.interleavekit.core.RunOptions(java.time.Duration, java.time.Duration, int);
+    descriptor: (Ljava/time/Duration;Ljava/time/Duration;I)V
+
+  public static io.github.vladislavsolodki.interleavekit.core.RunOptions withTimeout(java.time.Duration);
+    descriptor: (Ljava/time/Duration;)Lio/github/vladislavsolodki/interleavekit/core/RunOptions;
+
+  public final java.lang.String toString();
+    descriptor: ()Ljava/lang/String;
+
+  public final int hashCode();
+    descriptor: ()I
+
+  public final boolean equals(java.lang.Object);
+    descriptor: (Ljava/lang/Object;)Z
+
+  public java.time.Duration timeout();
+    descriptor: ()Ljava/time/Duration;
+
+  public java.time.Duration cleanupTimeout();
+    descriptor: ()Ljava/time/Duration;
+
+  public int traceCapacity();
+    descriptor: ()I
+}
+
+public final class io.github.vladislavsolodki.interleavekit.core.Scenario {
+  public static io.github.vladislavsolodki.interleavekit.core.Scenario$Builder named(java.lang.String);
+    descriptor: (Ljava/lang/String;)Lio/github/vladislavsolodki/interleavekit/core/Scenario$Builder;
+
+  public io.github.vladislavsolodki.interleavekit.core.ScenarioResult run(io.github.vladislavsolodki.interleavekit.core.RunOptions, io.github.vladislavsolodki.interleavekit.core.Scenario$Verification<?>);
+    descriptor: (Lio/github/vladislavsolodki/interleavekit/core/RunOptions;Lio/github/vladislavsolodki/interleavekit/core/Scenario$Verification;)Lio/github/vladislavsolodki/interleavekit/core/ScenarioResult;
+
+  public io.github.vladislavsolodki.interleavekit.core.ScenarioResult assertVerified(io.github.vladislavsolodki.interleavekit.core.RunOptions, io.github.vladislavsolodki.interleavekit.core.Scenario$Verification<?>);
+    descriptor: (Lio/github/vladislavsolodki/interleavekit/core/RunOptions;Lio/github/vladislavsolodki/interleavekit/core/Scenario$Verification;)Lio/github/vladislavsolodki/interleavekit/core/ScenarioResult;
+}
+
+public interface io.github.vladislavsolodki.interleavekit.core.Scenario$Budget {
+  public abstract java.time.Duration remaining();
+    descriptor: ()Ljava/time/Duration;
+}
+
+public final class io.github.vladislavsolodki.interleavekit.core.Scenario$Builder {
+  public io.github.vladislavsolodki.interleavekit.core.Scenario$Builder participant(java.lang.String, io.github.vladislavsolodki.interleavekit.core.Scenario$Operation<?>);
+    descriptor: (Ljava/lang/String;Lio/github/vladislavsolodki/interleavekit/core/Scenario$Operation;)Lio/github/vladislavsolodki/interleavekit/core/Scenario$Builder;
+
+  public io.github.vladislavsolodki.interleavekit.core.Scenario$Builder releaseInOrder(io.github.vladislavsolodki.interleavekit.core.Scenario$Checkpoint...);
+    descriptor: ([Lio/github/vladislavsolodki/interleavekit/core/Scenario$Checkpoint;)Lio/github/vladislavsolodki/interleavekit/core/Scenario$Builder;
+
+  public io.github.vladislavsolodki.interleavekit.core.Scenario$Builder atRelease(io.github.vladislavsolodki.interleavekit.core.Scenario$Checkpoint, io.github.vladislavsolodki.interleavekit.core.Scenario$FailureAction<?>);
+    descriptor: (Lio/github/vladislavsolodki/interleavekit/core/Scenario$Checkpoint;Lio/github/vladislavsolodki/interleavekit/core/Scenario$FailureAction;)Lio/github/vladislavsolodki/interleavekit/core/Scenario$Builder;
+
+  public io.github.vladislavsolodki.interleavekit.core.Scenario build();
+    descriptor: ()Lio/github/vladislavsolodki/interleavekit/core/Scenario;
+}
+
+public final class io.github.vladislavsolodki.interleavekit.core.Scenario$Checkpoint extends java.lang.Record {
+  public io.github.vladislavsolodki.interleavekit.core.Scenario$Checkpoint(java.lang.String, java.lang.String, int);
+    descriptor: (Ljava/lang/String;Ljava/lang/String;I)V
+
+  public io.github.vladislavsolodki.interleavekit.core.Scenario$Checkpoint(java.lang.String, java.lang.String);
+    descriptor: (Ljava/lang/String;Ljava/lang/String;)V
+
+  public final java.lang.String toString();
+    descriptor: ()Ljava/lang/String;
+
+  public final int hashCode();
+    descriptor: ()I
+
+  public final boolean equals(java.lang.Object);
+    descriptor: (Ljava/lang/Object;)Z
+
+  public java.lang.String participant();
+    descriptor: ()Ljava/lang/String;
+
+  public java.lang.String name();
+    descriptor: ()Ljava/lang/String;
+
+  public int occurrence();
+    descriptor: ()I
+}
+
+public interface io.github.vladislavsolodki.interleavekit.core.Scenario$FailureAction<E extends java.lang.Exception> {
+  public abstract void execute(io.github.vladislavsolodki.interleavekit.core.Scenario$Budget) throws E;
+    descriptor: (Lio/github/vladislavsolodki/interleavekit/core/Scenario$Budget;)V
+}
+
+public interface io.github.vladislavsolodki.interleavekit.core.Scenario$Operation<E extends java.lang.Exception> {
+  public abstract void execute(io.github.vladislavsolodki.interleavekit.core.Scenario$ParticipantContext<java.lang.Exception>) throws E;
+    descriptor: (Lio/github/vladislavsolodki/interleavekit/core/Scenario$ParticipantContext;)V
+}
+
+public interface io.github.vladislavsolodki.interleavekit.core.Scenario$ParticipantContext<E extends java.lang.Exception> extends io.github.vladislavsolodki.interleavekit.core.Scenario$Budget {
+  public abstract void checkpoint(java.lang.String) throws E;
+    descriptor: (Ljava/lang/String;)V
+}
+
+public interface io.github.vladislavsolodki.interleavekit.core.Scenario$Verification<E extends java.lang.Exception> {
+  public abstract void verify(io.github.vladislavsolodki.interleavekit.core.Scenario$Budget) throws E;
+    descriptor: (Lio/github/vladislavsolodki/interleavekit/core/Scenario$Budget;)V
+}
+
+public final class io.github.vladislavsolodki.interleavekit.core.ScenarioAssertionError extends java.lang.AssertionError {
+  public io.github.vladislavsolodki.interleavekit.core.ScenarioResult result();
+    descriptor: ()Lio/github/vladislavsolodki/interleavekit/core/ScenarioResult;
+}
+
+public final class io.github.vladislavsolodki.interleavekit.core.ScenarioResult {
+  public java.lang.String scenario();
+    descriptor: ()Ljava/lang/String;
+
+  public io.github.vladislavsolodki.interleavekit.core.ScenarioResult$Outcome outcome();
+    descriptor: ()Lio/github/vladislavsolodki/interleavekit/core/ScenarioResult$Outcome;
+
+  public java.lang.Throwable cause();
+    descriptor: ()Ljava/lang/Throwable;
+
+  public java.util.List<java.lang.Throwable> secondaryFailures();
+    descriptor: ()Ljava/util/List;
+
+  public long droppedFailures();
+    descriptor: ()J
+
+  public java.util.List<io.github.vladislavsolodki.interleavekit.core.ScenarioResult$Event> trace();
+    descriptor: ()Ljava/util/List;
+
+  public long droppedEvents();
+    descriptor: ()J
+
+  public int releasedCheckpoints();
+    descriptor: ()I
+
+  public java.util.List<java.lang.String> activeWorkers();
+    descriptor: ()Ljava/util/List;
+
+  public boolean cleanupComplete();
+    descriptor: ()Z
+
+  public boolean verified();
+    descriptor: ()Z
+}
+
+public final class io.github.vladislavsolodki.interleavekit.core.ScenarioResult$Event extends java.lang.Record {
+  public io.github.vladislavsolodki.interleavekit.core.ScenarioResult$Event(io.github.vladislavsolodki.interleavekit.core.ScenarioResult$EventType, java.lang.String, io.github.vladislavsolodki.interleavekit.core.Scenario$Checkpoint, java.time.Duration);
+    descriptor: (Lio/github/vladislavsolodki/interleavekit/core/ScenarioResult$EventType;Ljava/lang/String;Lio/github/vladislavsolodki/interleavekit/core/Scenario$Checkpoint;Ljava/time/Duration;)V
+
+  public final java.lang.String toString();
+    descriptor: ()Ljava/lang/String;
+
+  public final int hashCode();
+    descriptor: ()I
+
+  public final boolean equals(java.lang.Object);
+    descriptor: (Ljava/lang/Object;)Z
+
+  public io.github.vladislavsolodki.interleavekit.core.ScenarioResult$EventType type();
+    descriptor: ()Lio/github/vladislavsolodki/interleavekit/core/ScenarioResult$EventType;
+
+  public java.lang.String participant();
+    descriptor: ()Ljava/lang/String;
+
+  public io.github.vladislavsolodki.interleavekit.core.Scenario$Checkpoint checkpoint();
+    descriptor: ()Lio/github/vladislavsolodki/interleavekit/core/Scenario$Checkpoint;
+
+  public java.time.Duration elapsed();
+    descriptor: ()Ljava/time/Duration;
+}
+
+public final class io.github.vladislavsolodki.interleavekit.core.ScenarioResult$EventType extends java.lang.Enum<io.github.vladislavsolodki.interleavekit.core.ScenarioResult$EventType> {
+  public static final io.github.vladislavsolodki.interleavekit.core.ScenarioResult$EventType PARTICIPANT_STARTED;
+    descriptor: Lio/github/vladislavsolodki/interleavekit/core/ScenarioResult$EventType;
+  public static final io.github.vladislavsolodki.interleavekit.core.ScenarioResult$EventType CHECKPOINT_ARRIVED;
+    descriptor: Lio/github/vladislavsolodki/interleavekit/core/ScenarioResult$EventType;
+  public static final io.github.vladislavsolodki.interleavekit.core.ScenarioResult$EventType CHECKPOINT_RELEASED;
+    descriptor: Lio/github/vladislavsolodki/interleavekit/core/ScenarioResult$EventType;
+  public static final io.github.vladislavsolodki.interleavekit.core.ScenarioResult$EventType ACTION_STARTED;
+    descriptor: Lio/github/vladislavsolodki/interleavekit/core/ScenarioResult$EventType;
+  public static final io.github.vladislavsolodki.interleavekit.core.ScenarioResult$EventType PARTICIPANT_COMPLETED;
+    descriptor: Lio/github/vladislavsolodki/interleavekit/core/ScenarioResult$EventType;
+  public static final io.github.vladislavsolodki.interleavekit.core.ScenarioResult$EventType VERIFICATION_STARTED;
+    descriptor: Lio/github/vladislavsolodki/interleavekit/core/ScenarioResult$EventType;
+  public static final io.github.vladislavsolodki.interleavekit.core.ScenarioResult$EventType TERMINAL_OUTCOME;
+    descriptor: Lio/github/vladislavsolodki/interleavekit/core/ScenarioResult$EventType;
+  public static io.github.vladislavsolodki.interleavekit.core.ScenarioResult$EventType[] values();
+    descriptor: ()[Lio/github/vladislavsolodki/interleavekit/core/ScenarioResult$EventType;
+
+  public static io.github.vladislavsolodki.interleavekit.core.ScenarioResult$EventType valueOf(java.lang.String);
+    descriptor: (Ljava/lang/String;)Lio/github/vladislavsolodki/interleavekit/core/ScenarioResult$EventType;
+}
+
+public final class io.github.vladislavsolodki.interleavekit.core.ScenarioResult$Outcome extends java.lang.Enum<io.github.vladislavsolodki.interleavekit.core.ScenarioResult$Outcome> {
+  public static final io.github.vladislavsolodki.interleavekit.core.ScenarioResult$Outcome VERIFIED;
+    descriptor: Lio/github/vladislavsolodki/interleavekit/core/ScenarioResult$Outcome;
+  public static final io.github.vladislavsolodki.interleavekit.core.ScenarioResult$Outcome INVARIANT_VIOLATION;
+    descriptor: Lio/github/vladislavsolodki/interleavekit/core/ScenarioResult$Outcome;
+  public static final io.github.vladislavsolodki.interleavekit.core.ScenarioResult$Outcome PARTICIPANT_FAILURE;
+    descriptor: Lio/github/vladislavsolodki/interleavekit/core/ScenarioResult$Outcome;
+  public static final io.github.vladislavsolodki.interleavekit.core.ScenarioResult$Outcome INVALID_SCENARIO;
+    descriptor: Lio/github/vladislavsolodki/interleavekit/core/ScenarioResult$Outcome;
+  public static final io.github.vladislavsolodki.interleavekit.core.ScenarioResult$Outcome TIMEOUT;
+    descriptor: Lio/github/vladislavsolodki/interleavekit/core/ScenarioResult$Outcome;
+  public static final io.github.vladislavsolodki.interleavekit.core.ScenarioResult$Outcome CANCELLED;
+    descriptor: Lio/github/vladislavsolodki/interleavekit/core/ScenarioResult$Outcome;
+  public static final io.github.vladislavsolodki.interleavekit.core.ScenarioResult$Outcome INFRASTRUCTURE_FAILURE;
+    descriptor: Lio/github/vladislavsolodki/interleavekit/core/ScenarioResult$Outcome;
+  public static io.github.vladislavsolodki.interleavekit.core.ScenarioResult$Outcome[] values();
+    descriptor: ()[Lio/github/vladislavsolodki/interleavekit/core/ScenarioResult$Outcome;
+
+  public static io.github.vladislavsolodki.interleavekit.core.ScenarioResult$Outcome valueOf(java.lang.String);
+    descriptor: (Ljava/lang/String;)Lio/github/vladislavsolodki/interleavekit/core/ScenarioResult$Outcome;
+}
+
+public final class io.github.vladislavsolodki.interleavekit.core.ScenarioSuite {
+  public io.github.vladislavsolodki.interleavekit.core.ScenarioSuite(io.github.vladislavsolodki.interleavekit.core.Scenario, io.github.vladislavsolodki.interleavekit.core.ScenarioSuite$FixtureFactory<?>);
+    descriptor: (Lio/github/vladislavsolodki/interleavekit/core/Scenario;Lio/github/vladislavsolodki/interleavekit/core/ScenarioSuite$FixtureFactory;)V
+
+  public io.github.vladislavsolodki.interleavekit.core.ScenarioSuite$Report matrix(java.util.List<io.github.vladislavsolodki.interleavekit.core.ScenarioSuite$Case>, io.github.vladislavsolodki.interleavekit.core.ScenarioSuite$Limits);
+    descriptor: (Ljava/util/List;Lio/github/vladislavsolodki/interleavekit/core/ScenarioSuite$Limits;)Lio/github/vladislavsolodki/interleavekit/core/ScenarioSuite$Report;
+
+  public io.github.vladislavsolodki.interleavekit.core.ScenarioSuite$Report explore(java.util.List<io.github.vladislavsolodki.interleavekit.core.CheckpointExploration$Before>, io.github.vladislavsolodki.interleavekit.core.CheckpointExploration$Limits, io.github.vladislavsolodki.interleavekit.core.ScenarioSuite$Case, io.github.vladislavsolodki.interleavekit.core.ScenarioSuite$Limits);
+    descriptor: (Ljava/util/List;Lio/github/vladislavsolodki/interleavekit/core/CheckpointExploration$Limits;Lio/github/vladislavsolodki/interleavekit/core/ScenarioSuite$Case;Lio/github/vladislavsolodki/interleavekit/core/ScenarioSuite$Limits;)Lio/github/vladislavsolodki/interleavekit/core/ScenarioSuite$Report;
+
+  public io.github.vladislavsolodki.interleavekit.core.ScenarioSuite$CaseResult replay(io.github.vladislavsolodki.interleavekit.core.ReplayPlan, io.github.vladislavsolodki.interleavekit.core.ScenarioSuite$Case);
+    descriptor: (Lio/github/vladislavsolodki/interleavekit/core/ReplayPlan;Lio/github/vladislavsolodki/interleavekit/core/ScenarioSuite$Case;)Lio/github/vladislavsolodki/interleavekit/core/ScenarioSuite$CaseResult;
+}
+
+public final class io.github.vladislavsolodki.interleavekit.core.ScenarioSuite$Case extends java.lang.Record {
+  public io.github.vladislavsolodki.interleavekit.core.ScenarioSuite$Case(java.lang.String, io.github.vladislavsolodki.interleavekit.core.Scenario$Checkpoint, java.util.function.Supplier<? extends java.lang.Exception>, java.util.List<java.lang.String>);
+    descriptor: (Ljava/lang/String;Lio/github/vladislavsolodki/interleavekit/core/Scenario$Checkpoint;Ljava/util/function/Supplier;Ljava/util/List;)V
+
+  public static io.github.vladislavsolodki.interleavekit.core.ScenarioSuite$Case baseline();
+    descriptor: ()Lio/github/vladislavsolodki/interleavekit/core/ScenarioSuite$Case;
+
+  public final java.lang.String toString();
+    descriptor: ()Ljava/lang/String;
+
+  public final int hashCode();
+    descriptor: ()I
+
+  public final boolean equals(java.lang.Object);
+    descriptor: (Ljava/lang/Object;)Z
+
+  public java.lang.String id();
+    descriptor: ()Ljava/lang/String;
+
+  public io.github.vladislavsolodki.interleavekit.core.Scenario$Checkpoint failureAt();
+    descriptor: ()Lio/github/vladislavsolodki/interleavekit/core/Scenario$Checkpoint;
+
+  public java.util.function.Supplier<? extends java.lang.Exception> failure();
+    descriptor: ()Ljava/util/function/Supplier;
+
+  public java.util.List<java.lang.String> invariants();
+    descriptor: ()Ljava/util/List;
+}
+
+public final class io.github.vladislavsolodki.interleavekit.core.ScenarioSuite$CaseResult extends java.lang.Record {
+  public io.github.vladislavsolodki.interleavekit.core.ScenarioSuite$CaseResult(io.github.vladislavsolodki.interleavekit.core.ReplayPlan, boolean, boolean, boolean, io.github.vladislavsolodki.interleavekit.core.ScenarioResult, io.github.vladislavsolodki.interleavekit.core.ScenarioResult, io.github.vladislavsolodki.interleavekit.core.ScenarioResult, io.github.vladislavsolodki.interleavekit.core.ScenarioResult);
+    descriptor: (Lio/github/vladislavsolodki/interleavekit/core/ReplayPlan;ZZZLio/github/vladislavsolodki/interleavekit/core/ScenarioResult;Lio/github/vladislavsolodki/interleavekit/core/ScenarioResult;Lio/github/vladislavsolodki/interleavekit/core/ScenarioResult;Lio/github/vladislavsolodki/interleavekit/core/ScenarioResult;)V
+
+  public boolean verified();
+    descriptor: ()Z
+
+  public boolean cleanupComplete();
+    descriptor: ()Z
+
+  public final java.lang.String toString();
+    descriptor: ()Ljava/lang/String;
+
+  public final int hashCode();
+    descriptor: ()I
+
+  public final boolean equals(java.lang.Object);
+    descriptor: (Ljava/lang/Object;)Z
+
+  public io.github.vladislavsolodki.interleavekit.core.ReplayPlan plan();
+    descriptor: ()Lio/github/vladislavsolodki/interleavekit/core/ReplayPlan;
+
+  public boolean injectionRequired();
+    descriptor: ()Z
+
+  public boolean expectedFailureObserved();
+    descriptor: ()Z
+
+  public boolean deadlineExpired();
+    descriptor: ()Z
+
+  public io.github.vladislavsolodki.interleavekit.core.ScenarioResult setup();
+    descriptor: ()Lio/github/vladislavsolodki/interleavekit/core/ScenarioResult;
+
+  public io.github.vladislavsolodki.interleavekit.core.ScenarioResult execution();
+    descriptor: ()Lio/github/vladislavsolodki/interleavekit/core/ScenarioResult;
+
+  public io.github.vladislavsolodki.interleavekit.core.ScenarioResult postFailureVerification();
+    descriptor: ()Lio/github/vladislavsolodki/interleavekit/core/ScenarioResult;
+
+  public io.github.vladislavsolodki.interleavekit.core.ScenarioResult teardown();
+    descriptor: ()Lio/github/vladislavsolodki/interleavekit/core/ScenarioResult;
+}
+
+public final class io.github.vladislavsolodki.interleavekit.core.ScenarioSuite$Fixture extends java.lang.Record {
+  public io.github.vladislavsolodki.interleavekit.core.ScenarioSuite$Fixture(io.github.vladislavsolodki.interleavekit.core.Scenario, java.util.List<io.github.vladislavsolodki.interleavekit.core.NamedInvariant>, java.lang.AutoCloseable);
+    descriptor: (Lio/github/vladislavsolodki/interleavekit/core/Scenario;Ljava/util/List;Ljava/lang/AutoCloseable;)V
+
+  public final java.lang.String toString();
+    descriptor: ()Ljava/lang/String;
+
+  public final int hashCode();
+    descriptor: ()I
+
+  public final boolean equals(java.lang.Object);
+    descriptor: (Ljava/lang/Object;)Z
+
+  public io.github.vladislavsolodki.interleavekit.core.Scenario scenario();
+    descriptor: ()Lio/github/vladislavsolodki/interleavekit/core/Scenario;
+
+  public java.util.List<io.github.vladislavsolodki.interleavekit.core.NamedInvariant> invariants();
+    descriptor: ()Ljava/util/List;
+
+  public java.lang.AutoCloseable close();
+    descriptor: ()Ljava/lang/AutoCloseable;
+}
+
+public interface io.github.vladislavsolodki.interleavekit.core.ScenarioSuite$FixtureFactory<E extends java.lang.Exception> {
+  public abstract io.github.vladislavsolodki.interleavekit.core.ScenarioSuite$Fixture open(io.github.vladislavsolodki.interleavekit.core.Scenario$Budget) throws E;
+    descriptor: (Lio/github/vladislavsolodki/interleavekit/core/Scenario$Budget;)Lio/github/vladislavsolodki/interleavekit/core/ScenarioSuite$Fixture;
+}
+
+public final class io.github.vladislavsolodki.interleavekit.core.ScenarioSuite$Limits extends java.lang.Record {
+  public io.github.vladislavsolodki.interleavekit.core.ScenarioSuite$Limits(io.github.vladislavsolodki.interleavekit.core.RunOptions, java.time.Duration, int, int, boolean);
+    descriptor: (Lio/github/vladislavsolodki/interleavekit/core/RunOptions;Ljava/time/Duration;IIZ)V
+
+  public final java.lang.String toString();
+    descriptor: ()Ljava/lang/String;
+
+  public final int hashCode();
+    descriptor: ()I
+
+  public final boolean equals(java.lang.Object);
+    descriptor: (Ljava/lang/Object;)Z
+
+  public io.github.vladislavsolodki.interleavekit.core.RunOptions perCase();
+    descriptor: ()Lio/github/vladislavsolodki/interleavekit/core/RunOptions;
+
+  public java.time.Duration overall();
+    descriptor: ()Ljava/time/Duration;
+
+  public int executions();
+    descriptor: ()I
+
+  public int retained();
+    descriptor: ()I
+
+  public boolean failFast();
+    descriptor: ()Z
+}
+
+public final class io.github.vladislavsolodki.interleavekit.core.ScenarioSuite$Report extends java.lang.Record {
+  public io.github.vladislavsolodki.interleavekit.core.ScenarioSuite$Report(int, int, int, java.util.List<io.github.vladislavsolodki.interleavekit.core.ScenarioSuite$CaseResult>, io.github.vladislavsolodki.interleavekit.core.ScenarioSuite$Stop, io.github.vladislavsolodki.interleavekit.core.CheckpointExploration$Stop, java.lang.Long);
+    descriptor: (IIILjava/util/List;Lio/github/vladislavsolodki/interleavekit/core/ScenarioSuite$Stop;Lio/github/vladislavsolodki/interleavekit/core/CheckpointExploration$Stop;Ljava/lang/Long;)V
+
+  public int failed();
+    descriptor: ()I
+
+  public boolean fullyExecuted();
+    descriptor: ()Z
+
+  public void assertVerified();
+    descriptor: ()V
+
+  public final java.lang.String toString();
+    descriptor: ()Ljava/lang/String;
+
+  public final int hashCode();
+    descriptor: ()I
+
+  public final boolean equals(java.lang.Object);
+    descriptor: (Ljava/lang/Object;)Z
+
+  public int generated();
+    descriptor: ()I
+
+  public int executed();
+    descriptor: ()I
+
+  public int passed();
+    descriptor: ()I
+
+  public java.util.List<io.github.vladislavsolodki.interleavekit.core.ScenarioSuite$CaseResult> retained();
+    descriptor: ()Ljava/util/List;
+
+  public io.github.vladislavsolodki.interleavekit.core.ScenarioSuite$Stop stop();
+    descriptor: ()Lio/github/vladislavsolodki/interleavekit/core/ScenarioSuite$Stop;
+
+  public io.github.vladislavsolodki.interleavekit.core.CheckpointExploration$Stop generationStop();
+    descriptor: ()Lio/github/vladislavsolodki/interleavekit/core/CheckpointExploration$Stop;
+
+  public java.lang.Long seed();
+    descriptor: ()Ljava/lang/Long;
+}
+
+public final class io.github.vladislavsolodki.interleavekit.core.ScenarioSuite$Stop extends java.lang.Enum<io.github.vladislavsolodki.interleavekit.core.ScenarioSuite$Stop> {
+  public static final io.github.vladislavsolodki.interleavekit.core.ScenarioSuite$Stop COMPLETE;
+    descriptor: Lio/github/vladislavsolodki/interleavekit/core/ScenarioSuite$Stop;
+  public static final io.github.vladislavsolodki.interleavekit.core.ScenarioSuite$Stop EXECUTION_LIMIT;
+    descriptor: Lio/github/vladislavsolodki/interleavekit/core/ScenarioSuite$Stop;
+  public static final io.github.vladislavsolodki.interleavekit.core.ScenarioSuite$Stop DEADLINE;
+    descriptor: Lio/github/vladislavsolodki/interleavekit/core/ScenarioSuite$Stop;
+  public static final io.github.vladislavsolodki.interleavekit.core.ScenarioSuite$Stop CANCELLED;
+    descriptor: Lio/github/vladislavsolodki/interleavekit/core/ScenarioSuite$Stop;
+  public static final io.github.vladislavsolodki.interleavekit.core.ScenarioSuite$Stop FAILURE;
+    descriptor: Lio/github/vladislavsolodki/interleavekit/core/ScenarioSuite$Stop;
+  public static final io.github.vladislavsolodki.interleavekit.core.ScenarioSuite$Stop UNSAFE_CLEANUP;
+    descriptor: Lio/github/vladislavsolodki/interleavekit/core/ScenarioSuite$Stop;
+  public static io.github.vladislavsolodki.interleavekit.core.ScenarioSuite$Stop[] values();
+    descriptor: ()[Lio/github/vladislavsolodki/interleavekit/core/ScenarioSuite$Stop;
+
+  public static io.github.vladislavsolodki.interleavekit.core.ScenarioSuite$Stop valueOf(java.lang.String);
+    descriptor: (Ljava/lang/String;)Lio/github/vladislavsolodki/interleavekit/core/ScenarioSuite$Stop;
+}
+
+public final class io.github.vladislavsolodki.interleavekit.jdbc.JdbcAssertions {
+  public io.github.vladislavsolodki.interleavekit.jdbc.JdbcAssertions(javax.sql.DataSource);
+    descriptor: (Ljavax/sql/DataSource;)V
+
+  public long count(io.github.vladislavsolodki.interleavekit.core.Scenario$Budget, java.lang.String, java.util.List<?>) throws java.util.concurrent.TimeoutException;
+    descriptor: (Lio/github/vladislavsolodki/interleavekit/core/Scenario$Budget;Ljava/lang/String;Ljava/util/List;)J
+
+  public <T> T queryOne(io.github.vladislavsolodki.interleavekit.core.Scenario$Budget, java.lang.String, java.util.List<?>, io.github.vladislavsolodki.interleavekit.jdbc.JdbcAssertions$RowMapper<T>) throws java.util.concurrent.TimeoutException;
+    descriptor: (Lio/github/vladislavsolodki/interleavekit/core/Scenario$Budget;Ljava/lang/String;Ljava/util/List;Lio/github/vladislavsolodki/interleavekit/jdbc/JdbcAssertions$RowMapper;)Ljava/lang/Object;
+}
+
+public interface io.github.vladislavsolodki.interleavekit.jdbc.JdbcAssertions$RowMapper<T> {
+  public abstract T map(java.sql.ResultSet) throws java.sql.SQLException;
+    descriptor: (Ljava/sql/ResultSet;)Ljava/lang/Object;
+}
+
+public final class io.github.vladislavsolodki.interleavekit.jdbc.JdbcAssertions$VerificationException extends java.lang.RuntimeException {
+  public java.sql.SQLException driverFailure();
+    descriptor: ()Ljava/sql/SQLException;
+}
+
+public final class io.github.vladislavsolodki.interleavekit.kafka.KafkaOperations {
+  public static <K, V> java.util.List<org.apache.kafka.clients.producer.RecordMetadata> publishDuplicate(org.apache.kafka.clients.producer.Producer<K, V>, org.apache.kafka.clients.producer.ProducerRecord<K, V>, io.github.vladislavsolodki.interleavekit.core.Scenario$Budget) throws java.lang.InterruptedException, java.util.concurrent.ExecutionException, java.util.concurrent.TimeoutException;
+    descriptor: (Lorg/apache/kafka/clients/producer/Producer;Lorg/apache/kafka/clients/producer/ProducerRecord;Lio/github/vladislavsolodki/interleavekit/core/Scenario$Budget;)Ljava/util/List;
+
+  public static <K, V> org.apache.kafka.clients.consumer.ConsumerRecords<K, V> awaitRecords(org.apache.kafka.clients.consumer.Consumer<K, V>, io.github.vladislavsolodki.interleavekit.core.Scenario$Budget) throws java.util.concurrent.TimeoutException;
+    descriptor: (Lorg/apache/kafka/clients/consumer/Consumer;Lio/github/vladislavsolodki/interleavekit/core/Scenario$Budget;)Lorg/apache/kafka/clients/consumer/ConsumerRecords;
+
+  public static void commit(org.apache.kafka.clients.consumer.Consumer<?, ?>, java.util.Map<org.apache.kafka.common.TopicPartition, org.apache.kafka.clients.consumer.OffsetAndMetadata>, io.github.vladislavsolodki.interleavekit.core.Scenario$Budget) throws java.util.concurrent.TimeoutException;
+    descriptor: (Lorg/apache/kafka/clients/consumer/Consumer;Ljava/util/Map;Lio/github/vladislavsolodki/interleavekit/core/Scenario$Budget;)V
+}
+

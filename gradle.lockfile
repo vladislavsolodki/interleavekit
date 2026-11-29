@@ -1,0 +1,21 @@
+# This is a Gradle generated file for dependency locking.
+# Manual edits can break the build and are not advised.
+# This file is expected to be part of source control.
+# To regenerate this file, run: ./gradlew :dependencies --write-locks
+com.google.errorprone:error_prone_annotations:2.52.0=formatterClasspath
+com.google.googlejavaformat:google-java-format:2.0.0=formatterClasspath
+com.google.guava:failureaccess:1.0.3=formatterClasspath
+com.google.guava:guava:33.8.0-jre=formatterClasspath
+com.google.guava:listenablefuture:9999.0-empty-to-avoid-conflict-with-guava=formatterClasspath
+com.google.j2objc:j2objc-annotations:3.1=formatterClasspath
+org.commonmark:commonmark-ext-gfm-tables:0.29.0=formatterClasspath
+org.commonmark:commonmark:0.29.0=formatterClasspath
+org.jacoco:org.jacoco.agent:0.8.15=jacocoAgent,jacocoAnt
+org.jacoco:org.jacoco.ant:0.8.15=jacocoAnt
+org.jacoco:org.jacoco.core:0.8.15=jacocoAnt
+org.jacoco:org.jacoco.report:0.8.15=jacocoAnt
+org.jspecify:jspecify:1.0.1=formatterClasspath
+org.ow2.asm:asm-commons:9.10.1=jacocoAnt
+org.ow2.asm:asm-tree:9.10.1=jacocoAnt
+org.ow2.asm:asm:9.10.1=jacocoAnt
+empty=cyclonedxBom

@@ -1,0 +1,110 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: '23 4 * * 1'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' || github.event_name == 'push' }}
+
+jobs:
+  full:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with:
+          distribution: zulu
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c
+        with:
+          cache-read-only: ${{ github.event_name == 'pull_request' }}
+          validate-wrappers: true
+      - name: Install and verify tools
+        run: |
+          scripts/install-verification-tools.sh "$RUNNER_TEMP/interleavekit-tools"
+          "$RUNNER_TEMP/interleavekit-tools/actionlint"
+          echo "$RUNNER_TEMP/interleavekit-tools" >> "$GITHUB_PATH"
+      - name: Verify the build
+        run: ./gradlew fullCheck --continue
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: ${{ !cancelled() }}
+        with:
+          name: java25-verification
+          path: |
+            build/reports/jacoco/coverageReport/coverageReport.xml
+            **/build/reports/jacoco/moduleCoverage/moduleCoverage.xml
+            build/reports/security/*.json
+            **/build/test-results/**/*.xml
+          retention-days: 7
+          if-no-files-found: ignore
+
+  compatibility:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with:
+          distribution: zulu
+          java-version: |
+            21
+            25
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c
+        with:
+          cache-read-only: ${{ github.event_name == 'pull_request' }}
+          validate-wrappers: true
+      - name: Verify on Java 21
+        run: ./gradlew compatibilityCheck
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: ${{ !cancelled() }}
+        with:
+          name: java21-verification
+          path: '**/build/test-results/compatibilityTest/**/*.xml'
+          retention-days: 7
+          if-no-files-found: ignore
+
+  security:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with:
+          distribution: zulu
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c
+        with:
+          validate-wrappers: true
+      - name: Install and verify tools
+        run: |
+          scripts/install-verification-tools.sh "$RUNNER_TEMP/interleavekit-tools"
+          echo "$RUNNER_TEMP/interleavekit-tools" >> "$GITHUB_PATH"
+      - name: Verify security
+        run: ./gradlew securityCheck
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: ${{ !cancelled() }}
+        with:
+          name: security-scan
+          path: |
+            build/reports/security/*.json
+          retention-days: 7
+          if-no-files-found: ignore
