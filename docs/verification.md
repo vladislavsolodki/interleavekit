@@ -32,6 +32,10 @@ Java dependency findings, stale or incomplete mandatory scans, and confirmed mat
 
 When changing dependencies or images, review the resolved inventory and update the corresponding locks, verification metadata, or image digests. Check provenance against upstream checksums or signatures where available.
 
+### GitHub dependency submission
+
+The CI `dependency-submission` job runs on pushes to `main` and manual runs targeting `main`. It runs Gradle on Azul Zulu 25 with Azul Zulu 21 available, resolves the locked production, test, and build dependencies with strict verification, and submits the graph to GitHub. Only this job has `contents: write`. Submission failures fail the job. [CI workflow](../.github/workflows/ci.yml)
+
 ## SonarQube quality gate
 
 `sonarAnalysis` uses the current compilation and merged coverage and verifies the analysis it submitted. The gate requires zero issues, review of all applicable hotspots, at least 90% coverage, and at most 3% duplication. Supply authorized scanner credentials through the environment and keep them out of source, logs, and reports.
