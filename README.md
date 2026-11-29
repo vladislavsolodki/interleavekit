@@ -1,10 +1,13 @@
 # InterleaveKit
 
+[![Maven Central 1.0.0](https://img.shields.io/badge/Maven%20Central-1.0.0-blue)](https://central.sonatype.com/artifact/io.github.vladislavsolodki/interleavekit-core/1.0.0)
+[![CI](https://github.com/vladislavsolodki/interleavekit/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/vladislavsolodki/interleavekit/actions/workflows/ci.yml?query=branch%3Amain)
+[![Java 21+](https://img.shields.io/badge/Java-21%2B-ED8B00)](#compatibility)
+[![Apache License 2.0](https://img.shields.io/badge/License-Apache%202.0-blue)](LICENSE)
+
 **Discover concurrency bugs. Reproduce failures. Verify business invariants.**
 
 InterleaveKit is a Java testing library for checking business rules when operations run concurrently, fail midway, or get retried. Control when operations proceed, explore different orders, and inject failures at critical points to see whether the application stays consistent. When a test exposes a bug, save the execution plan and replay it to verify the fix.
-
-Java 21+ · Apache License 2.0
 
 ## Why InterleaveKit?
 
@@ -27,15 +30,7 @@ These are business rules your tests can verify against your application.
 
 ## Installation
 
-The minimum consumer runtime is Java 21. Build the `1.0.0` artifacts into a local Maven repository from this checkout. Run these commands from the InterleaveKit repository with Azul Zulu 25 and Python 3. Keep the repository URI in the environment when you switch to your test project.
-
-```sh
-./gradlew -PreleaseCandidate verifyPublication
-export INTERLEAVEKIT_REPOSITORY="$(python3 -c \
-  'from pathlib import Path; print(Path("build/verification-repository/release").resolve().as_uri())')"
-```
-
-Use either of the following configurations in your test project. The [JDBC and Kafka adapters](#modules) are optional.
+InterleaveKit 1.0.0 is available from Maven Central and requires Java 21 or later. Add `interleavekit-core` as a test dependency. The [JDBC and Kafka adapters](#modules) are optional.
 
 ### Gradle (Kotlin DSL)
 
@@ -51,10 +46,6 @@ java {
 }
 
 repositories {
-    maven {
-        url = uri(providers.environmentVariable("INTERLEAVEKIT_REPOSITORY").get())
-        content { includeGroup("io.github.vladislavsolodki") }
-    }
     mavenCentral()
 }
 
@@ -83,12 +74,6 @@ tasks.test {
     <maven.compiler.release>21</maven.compiler.release>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
   </properties>
-  <repositories>
-    <repository>
-      <id>interleavekit-local</id>
-      <url>${env.INTERLEAVEKIT_REPOSITORY}</url>
-    </repository>
-  </repositories>
   <dependencies>
     <dependency>
       <groupId>io.github.vladislavsolodki</groupId>
@@ -199,7 +184,7 @@ An independent, synthetic Spring Boot application exercised InterleaveKit with P
 
 ## Modules
 
-Each artifact uses the group `io.github.vladislavsolodki` and version `1.0.0`.
+Each artifact uses the group `io.github.vladislavsolodki` and version `1.0.0`. Add either adapter as a test dependency when your tests need it.
 
 | Artifact | Use it for |
 | --- | --- |

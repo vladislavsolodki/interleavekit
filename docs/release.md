@@ -2,7 +2,7 @@
 
 ## Preparing a Maven Central release
 
-`-PreleaseCandidate` selects the stable version in the root Gradle build. Ordinary builds use the snapshot version. Run the [local verification and SonarQube checks](verification.md), and test both Maven and Gradle consumers against `build/verification-repository/release` on Java 21.
+`-PreleaseCandidate` selects the stable version in the root Gradle build. Ordinary builds use the snapshot version. Before publication, test the staged artifacts in `build/verification-repository/release` with Maven and Gradle on Java 21. Run the [local verification and SonarQube checks](verification.md).
 
 The [CI workflow](../.github/workflows/ci.yml) verifies both publications and submits the dependency graph for pushes to `main`. Wait for a successful CI run on the final release commit on `origin/main`. Check that `full`, `compatibility`, and `dependency-submission` each succeeded, then copy the full commit SHA from that run.
 
@@ -25,7 +25,13 @@ Check Maven Central for all three release coordinates before generating the bund
 
 The script builds from two fresh copies of the commit's source archive and verifies both unsigned publications with strict dependency verification and Gradle build caching disabled. It requires byte-for-byte equality for every POM, Gradle module descriptor, binary JAR, sources JAR, and Javadoc JAR before signing. The resulting `build/release/interleavekit-1.0.0-<commit>.zip` contains all three modules in Maven repository layout, detached signatures, and checksums. The script prints the ZIP's SHA-256 digest.
 
-The release POMs use `v1.0.0` as the SCM tag. Create that tag at the same commit when authorized. Upload the ZIP to the Central Publisher Portal for manual validation and publication when authorized. Use the [1.0.0 changelog entry](../CHANGELOG.md#100) as the GitHub release notes. Confirm that all three artifacts resolve from Maven Central before updating the installation instructions or announcing availability.
+Upload the ZIP to the Central Publisher Portal for manual validation and publication when authorized. Create the release tag at the same commit used to generate the bundle when authorized.
+
+## Verifying the published release
+
+Download the artifacts and their signatures and checksums from Maven Central. Compare the artifacts with the signed bundle and verify the signatures against the public release key. On Java 21, test Maven and Gradle consumers with fresh dependency caches using the standard [installation instructions](../README.md#installation).
+
+The published 1.0.0 POMs name `v1.0.0` as the SCM tag. That tag must point to `9626af803d75d17d431d87a30ff18003cd21c6a8`, the commit used to generate the signed bundle. Use the [1.0.0 changelog entry](../CHANGELOG.md#100) as the GitHub release notes.
 
 ## API compatibility
 
